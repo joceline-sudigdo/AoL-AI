@@ -1,0 +1,12 @@
+file,unit,label,skor_kerusakan_%,prediksi
+packaging/cacat/packaging_dentalkit-putih_U02_depan_01.jpg,U02,cacat,38.7,ok
+packaging/cacat/packaging_dentalkit-putih_U02_depan_02.jpg,U02,cacat,27.0,ok
+packaging/cacat/packaging_dentalkit-putih_U02_samping_03.jpg,U02,cacat,14.1,ok
+packaging/cacat/packaging_dentalkit-putih_U02_depan_05.jpg,U02,cacat,29.4,ok
+packaging/cacat/packaging_dentalkit-putih_U02_depan-miring_06.jpg,U02,cacat,28.4,ok
+packaging/cacat/packaging_dentalkit-putih_U02_ujung_07.jpg,U02,cacat,31.1,ok
+packaging/cacat/packaging_dentalkit-putih_U02_atas-meja_08.jpg,U02,cacat,65.2,cacat
+packaging/cacat/packaging_dentalkit-putih_U02_atas-meja_09.jpg,U02,cacat,62.3,cacat
+packaging/cacat/packaging_dentalkit-putih_U02_atas-meja_10.jpg,U02,cacat,63.8,cacat
+packaging/cacat/packaging_dentalkit-putih_U02_atas-meja_11.jpg,U02,cacat,58.9,cacat
+packaging/cacat/packaging_dentalkit-putih_U02_atas-meja_13.jpg,U02,cacat,74.3,cacat

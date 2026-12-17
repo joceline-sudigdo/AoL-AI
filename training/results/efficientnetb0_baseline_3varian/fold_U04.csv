@@ -1,0 +1,6 @@
+file,unit,label,skor_kerusakan_%,prediksi
+packaging/cacat/packaging_dentalkit-kraft_U04_atas-meja_01.jpg,U04,cacat,49.5,ok
+packaging/cacat/packaging_dentalkit-kraft_U04_atas-meja_02.jpg,U04,cacat,50.3,cacat
+packaging/cacat/packaging_dentalkit-kraft_U04_atas-meja_03.jpg,U04,cacat,47.6,ok
+packaging/cacat/packaging_dentalkit-kraft_U04_atas-meja-belakang_04.jpg,U04,cacat,56.6,cacat
+packaging/cacat/packaging_dentalkit-kraft_U04_atas-meja_05.jpg,U04,cacat,46.8,ok

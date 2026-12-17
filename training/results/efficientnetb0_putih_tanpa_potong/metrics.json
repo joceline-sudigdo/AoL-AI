@@ -1,0 +1,22 @@
+{
+  "model": "efficientnetb0",
+  "epochs": 15,
+  "threshold": 0.5,
+  "evaluasi": "leave-one-unit-out pada foto asli (Gemini hanya untuk train)",
+  "n_uji": 21,
+  "accuracy": 0.286,
+  "precision_cacat": 0.357,
+  "recall_cacat": 0.455,
+  "f1_cacat": 0.4,
+  "roc_auc": 0.373,
+  "confusion_matrix [[TN,FP],[FN,TP]]": [
+    [
+      1,
+      9
+    ],
+    [
+      6,
+      5
+    ]
+  ]
+}
