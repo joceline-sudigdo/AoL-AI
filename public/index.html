@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AoL-AI — Inspeksi Kemasan Dental Kit</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .val-pill {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      background: #0f172a;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      margin-left: 6px;
+    }
+    .tip {
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .drop:hover, .drop.drag {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.06);
+    }
+    .drop strong { font-size: 1rem; margin-bottom: 4px; }
+    .drop span { color: var(--muted); font-size: 0.85rem; }
+    video {
+      width: 100%;
+      max-height: 320px;
+      border-radius: 10px;
+      background: #000;
+      object-fit: cover;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    .btn-bad { background: var(--bad); color: #fff; border-color: var(--bad); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .notice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+    }
+    .notice.ok { background: var(--ok-bg); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .notice.bad { background: var(--bad-bg); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .notice.warn { background: var(--warn-bg); border: 1px solid rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .notice.info { background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd; }
+    .imgs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+    @media (max-width: 720px) {
+      .imgs { grid-template-columns: 1fr; }
+    }
+    figure { margin: 0; }
+    figure img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      background: #0f172a;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    figcaption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+    .metric-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    @media (max-width: 640px) {
+      .metric-row { grid-template-columns: 1fr; }
+    }
+    .score-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .score-label { font-size: 0.82rem; color: var(--muted); }
+    .score-value { font-size: 2rem; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+    .score-delta { font-size: 0.82rem; margin-top: 4px; color: var(--muted); }
+    .bar-bg {
+      height: 14px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease, background 0.25s ease;
+      background: var(--ok);
+    }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Inspeksi Kemasan Dental Kit</h1>
+        <div class="subtitle">Deteksi otomatis cacat kotak putih berbasis EfficientNetB0 &amp; Grad-CAM</div>
+      </div>
+      <span class="badge">AoL-AI · EfficientNetB0</span>
+    </header>
+
+    <div class="grid-top">
+      <section class="card">
+        <h2>Pengaturan</h2>
+        <label for="threshold">
+          Ambang batas skor kerusakan (%)
+          <span class="val-pill" id="thresholdVal">50%</span>
+        </label>
+        <input id="threshold" type="range" min="0" max="100" value="50" step="1" />
+        <div class="tip">
+          Kotak dengan skor <strong>di atas</strong> ambang direkomendasikan untuk <strong>DITOLAK</strong>.<br /><br />
+          <strong>Tips foto:</strong> letakkan kotak di atas alas gelap polos, kamera tegak lurus dari atas, tanpa tangan di dalam gambar.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sumber Gambar</h2>
+        <div class="tabs">
+          <button class="tab active" id="tabUpload" type="button">Upload foto</button>
+          <button class="tab" id="tabCamera" type="button">Kamera browser</button>
+        </div>
+
+        <div id="panelUpload">
+          <label class="drop" id="dropZone" for="fileInput">
+            <strong>Pilih atau tarik foto kotak ke sini</strong>
+            <span>Format JPG, JPEG, PNG (otomatis di-resize agar cepat diunggah)</span>
+          </label>
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" />
+        </div>
+
+        <div id="panelCamera" class="hidden">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="row-actions">
+            <button class="btn btn-primary" id="btnCapture" type="button">Ambil foto &amp; analisis</button>
+            <button class="btn" id="btnStopCam" type="button">Matikan kamera</button>
+          </div>
+          <div id="camErr" class="notice warn hidden"></div>
+        </div>
+
+        <div id="statusBox" class="notice info hidden"></div>
+      </section>
+    </div>
+
+    <section id="resultCard" class="card hidden">
+      <h2>Hasil Inspeksi</h2>
+      <div class="imgs">
+        <figure>
+          <img id="imgOrig" alt="Foto asli" />
+          <figcaption>Foto asli</figcaption>
+        </figure>
+        <figure>
+          <img id="imgCrop" alt="Kotak yang dianalisis" />
+          <figcaption>Kotak yang dianalisis (dipotong otomatis)</figcaption>
+        </figure>
+        <figure>
+          <img id="imgHeat" alt="Heatmap Grad-CAM" />
+          <figcaption>Heatmap Grad-CAM (merah = area paling mencurigakan)</figcaption>
+        </figure>
+      </div>
+
+      <div class="metric-row">
+        <div class="score-box">
+          <div class="score-label">Skor kerusakan</div>
+          <div class="score-value" id="scoreValue">0.0%</div>
+          <div class="score-delta" id="scoreDelta"></div>
+        </div>
+        <div>
+          <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+          <div id="recBanner" class="notice ok"></div>
+        </div>
+      </div>
+
+      <div class="row-actions" style="margin-top: 16px;">
+        <button class="btn btn-ok" id="btnAccept" type="button">✔ Terima</button>
+        <button class="btn btn-bad" id="btnReject" type="button">✖ Tolak</button>
+        <span id="decisionNote" style="color: var(--muted); font-size: 0.9rem; align-self: center;"></span>
+      </div>
+    </section>
+
+    <section id="historyCard" class="card hidden" style="margin-top: 16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">Riwayat Keputusan (Browser)</h2>
+        <button class="btn" id="btnClearHist" type="button" style="padding:6px 10px; font-size:0.8rem;">Hapus</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Waktu</th><th>Skor</th><th>Ambang</th><th>Rekomendasi</th><th>Keputusan</th></tr>
+        </thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    const thresholdEl = document.getElementById("threshold");
+    const thresholdVal = document.getElementById("thresholdVal");
+    const tabUpload = document.getElementById("tabUpload");
+    const tabCamera = document.getElementById("tabCamera");
+    const panelUpload = document.getElementById("panelUpload");
+    const panelCamera = document.getElementById("panelCamera");
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const video = document.getElementById("video");
+    const btnCapture = document.getElementById("btnCapture");
+    const btnStopCam = document.getElementById("btnStopCam");
+    const camErr = document.getElementById("camErr");
+    const statusBox = document.getElementById("statusBox");
+    const resultCard = document.getElementById("resultCard");
+    const imgOrig = document.getElementById("imgOrig");
+    const imgCrop = document.getElementById("imgCrop");
+    const imgHeat = document.getElementById("imgHeat");
+    const scoreValue = document.getElementById("scoreValue");
+    const scoreDelta = document.getElementById("scoreDelta");
+    const barFill = document.getElementById("barFill");
+    const recBanner = document.getElementById("recBanner");
+    const btnAccept = document.getElementById("btnAccept");
+    const btnReject = document.getElementById("btnReject");
+    const decisionNote = document.getElementById("decisionNote");
+    const historyCard = document.getElementById("historyCard");
+    const histBody = document.getElementById("histBody");
+    const btnClearHist = document.getElementById("btnClearHist");
+
+    let stream = null;
+    let lastResult = null;
+    let decided = false;
+
+    const HIST_KEY = "aol_ai_riwayat_v1";
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function renderHistory() {
+      const items = loadHistory();
+      if (!items.length) { historyCard.classList.add("hidden"); return; }
+      historyCard.classList.remove("hidden");
+      histBody.innerHTML = items.map(it =>
+        `<tr>
+          <td>${it.waktu}</td>
+          <td>${it.skor.toFixed(1)}%</td>
+          <td>${it.ambang}%</td>
+          <td>${it.rekomendasi.toUpperCase()}</td>
+          <td style="font-weight:700;color:${it.keputusan === "terima" ? "#86efac" : "#fca5a5"}">${it.keputusan.toUpperCase()}</td>
+        </tr>`
+      ).join("");
+    }
+    function saveDecision(keputusan) {
+      if (!lastResult || decided) return;
+      const ambang = Number(thresholdEl.value);
+      const rekomendasi = lastResult.skor > ambang ? "tolak" : "terima";
+      const items = loadHistory();
+      items.unshift({
+        waktu: new Date().toLocaleString("id-ID"),
+        skor: lastResult.skor,
+        ambang,
+        rekomendasi,
+        keputusan,
+      });
+      localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0, 50)));
+      decided = true;
+      btnAccept.disabled = true;
+      btnReject.disabled = true;
+      decisionNote.textContent = `Keputusan disimpan: ${keputusan.toUpperCase()}.`;
+      renderHistory();
+    }
+    btnAccept.addEventListener("click", () => saveDecision("terima"));
+    btnReject.addEventListener("click", () => saveDecision("tolak"));
+    btnClearHist.addEventListener("click", () => {
+      localStorage.removeItem(HIST_KEY);
+      renderHistory();
+    });
+
+    function showStatus(msg, type = "info", loading = false) {
+      statusBox.className = `notice ${type}`;
+      statusBox.innerHTML = loading ? `<span class="spinner"></span>${msg}` : msg;
+      statusBox.classList.remove("hidden");
+    }
+
+    function updateRecommendation() {
+      const ambang = Number(thresholdEl.value);
+      thresholdVal.textContent = `${ambang}%`;
+      if (!lastResult) return;
+      const skor = lastResult.skor;
+      const diff = skor - ambang;
+      scoreValue.textContent = `${skor.toFixed(1)}%`;
+      scoreDelta.textContent = `${diff >= 0 ? "+" : ""}${diff.toFixed(1)} dari ambang`;
+      barFill.style.width = `${Math.min(Math.max(skor, 0), 100)}%`;
+      if (skor > ambang) {
+        barFill.style.background = "var(--bad)";
+        recBanner.className = "notice bad";
+        recBanner.textContent = `✖ Rekomendasi: TOLAK (skor ${skor.toFixed(1)}% > ambang ${ambang}%)`;
+      } else {
+        barFill.style.background = "var(--ok)";
+        recBanner.className = "notice ok";
+        recBanner.textContent = `✔ Rekomendasi: TERIMA (skor ${skor.toFixed(1)}% ≤ ambang ${ambang}%)`;
+      }
+    }
+    thresholdEl.addEventListener("input", updateRecommendation);
+
+    async function startCamera() {
+      camErr.classList.add("hidden");
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        video.srcObject = stream;
+      } catch (err) {
+        camErr.textContent = "Kamera tidak dapat diakses. Izinkan akses kamera di browser atau gunakan tab Upload foto.";
+        camErr.classList.remove("hidden");
+      }
+    }
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+    }
+    tabUpload.addEventListener("click", () => {
+      tabUpload.classList.add("active");
+      tabCamera.classList.remove("active");
+      panelUpload.classList.remove("hidden");
+      panelCamera.classList.add("hidden");
+      stopCamera();
+    });
+    tabCamera.addEventListener("click", () => {
+      tabCamera.classList.add("active");
+      tabUpload.classList.remove("active");
+      panelCamera.classList.remove("hidden");
+      panelUpload.classList.add("hidden");
+      startCamera();
+    });
+    btnStopCam.addEventListener("click", stopCamera);
+
+    async function compressImage(fileOrCanvas, maxDim = 1280) {
+      return new Promise((resolve, reject) => {
+        const handle = (src) => {
+          const w = src.videoWidth || src.width;
+          const h = src.videoHeight || src.height;
+          if (!w || !h) { reject(new Error("Gambar kosong")); return; }
+          const scale = Math.min(1, maxDim / Math.max(w, h));
+          const c = document.createElement("canvas");
+          c.width = Math.round(w * scale);
+          c.height = Math.round(h * scale);
+          c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+          const preview = c.toDataURL("image/jpeg", 0.88);
+          c.toBlob((blob) => {
+            if (!blob) reject(new Error("Gagal mengonversi gambar"));
+            else resolve({ blob, preview });
+          }, "image/jpeg", 0.88);
+        };
+        if (fileOrCanvas instanceof HTMLVideoElement) {
+          handle(fileOrCanvas);
+        } else {
+          const img = new Image();
+          img.onload = () => handle(img);
+          img.onerror = () => reject(new Error("Gagal membaca gambar"));
+          img.src = URL.createObjectURL(fileOrCanvas);
+        }
+      });
+    }
+
+    async function analyzeSource(source) {
+      resultCard.classList.add("hidden");
+      lastResult = null;
+      decided = false;
+      btnAccept.disabled = false;
+      btnReject.disabled = false;
+      decisionNote.textContent = "";
+      showStatus("Menganalisis gambar... (saat server baru bangun bisa perlu beberapa detik)", "info", true);
+
+      try {
+        const { blob, preview } = await compressImage(source, 1280);
+        imgOrig.src = preview;
+        const fd = new FormData();
+        fd.append("file", blob, "foto.jpg");
+        const res = await fetch("/api/analyze", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) {
+          showStatus(data.detail || "Terjadi kesalahan saat menganalisis gambar.", "bad");
+          return;
+        }
+        if (!data.terdeteksi) {
+          showStatus("Kotak tidak terdeteksi. Pastikan seluruh kotak terlihat, berada di atas alas gelap, dan tidak tertutup tangan, lalu coba lagi.", "warn");
+          return;
+        }
+        statusBox.classList.add("hidden");
+        imgCrop.src = data.crop;
+        imgHeat.src = data.heatmap;
+        lastResult = data;
+        updateRecommendation();
+        resultCard.classList.remove("hidden");
+      } catch (err) {
+        showStatus("Gagal terhubung ke server analisis: " + err.message, "bad");
+      }
+    }
+
+    fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) analyzeSource(e.target.files[0]);
+    });
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) analyzeSource(e.dataTransfer.files[0]);
+    });
+    btnCapture.addEventListener("click", () => {
+      if (!stream) { startCamera(); return; }
+      analyzeSource(video);
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>

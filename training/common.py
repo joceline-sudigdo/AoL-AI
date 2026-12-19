@@ -101,8 +101,8 @@ def crop_box(img_rgb):
     if best is None:
         return img_rgb, False
     (cx, cy), (rw, rh), ang = best[1]
-    # beri margin 8%, lalu kembalikan ke skala foto asli
-    rect = ((cx / s, cy / s), (rw * 1.08 / s, rh * 1.08 / s), ang)
+    # potong rapat mengikuti tepi kotak (margin -1%) supaya warna alas tidak bocor jadi shortcut
+    rect = ((cx / s, cy / s), (rw * 0.99 / s, rh * 0.99 / s), ang)
     pts = cv2.boxPoints(rect).astype(np.float32)
     # urutkan sudut supaya sisi p0->p1 adalah sisi panjang (jadi vertikal)
     if np.linalg.norm(pts[1] - pts[0]) < np.linalg.norm(pts[2] - pts[1]):
@@ -112,7 +112,32 @@ def crop_box(img_rgb):
     dst = np.array([[0, h], [0, 0], [w, 0], [w, h]], dtype=np.float32)
     M = cv2.getPerspectiveTransform(pts, dst)
     out = cv2.warpPerspective(img_rgb, M, (int(w), int(h)), borderMode=cv2.BORDER_REPLICATE)
+    out = normalize_lighting(out)
     return out, True
+
+
+def normalize_lighting(img_rgb):
+    """Samakan kecerahan permukaan kotak putih agar model kebal terhadap lampu terang/redup.
+
+    Cara kerja: ubah ke ruang warna LAB, geser kanal L (terang-gelap) supaya median
+    permukaan kertas putih selalu berada di target yang sama (205), lalu terapkan
+    CLAHE lembut (clipLimit=1.5) untuk meratakan bayangan dan menonjolkan lipatan/penyok
+    tanpa menghilangkan noda.
+    """
+    import cv2
+    lab = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2LAB)
+    L, a, b = cv2.split(lab)
+    h, w = L.shape
+    m_y, m_x = max(1, h // 12), max(1, w // 12)
+    inner = L[m_y:h - m_y, m_x:w - m_x] if (h > 4 and w > 4) else L
+    ref = float(np.percentile(inner, 70))
+    if ref > 10.0:
+        L_norm = np.clip(L.astype(np.float32) * (205.0 / ref), 0, 255).astype(np.uint8)
+    else:
+        L_norm = L
+    clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(4, 4))
+    L_norm = clahe.apply(L_norm)
+    return cv2.cvtColor(cv2.merge([L_norm, a, b]), cv2.COLOR_LAB2RGB)
 
 
 def load_data():
@@ -132,8 +157,8 @@ def make_augmentation():
         tf.keras.layers.RandomFlip("horizontal_and_vertical"),
         tf.keras.layers.RandomRotation(0.03, fill_mode="reflect"),
         tf.keras.layers.RandomZoom((-0.1, 0.1), fill_mode="reflect"),
-        tf.keras.layers.RandomBrightness(0.2, value_range=(0, 255)),
-        tf.keras.layers.RandomContrast(0.2),
+        tf.keras.layers.RandomBrightness(0.25, value_range=(0, 255)),
+        tf.keras.layers.RandomContrast(0.25),
     ], name="augmentasi")
 
 

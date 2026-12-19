@@ -1,0 +1,6 @@
+.vercel
+.claude/
+__pycache__/
+*.pyc
+
+

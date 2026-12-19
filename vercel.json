@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{Dataset/**,Dataset_berlabel/**,tambahan/**,app/**,training/results/**,training/laporan_gambar/**,training/*.npz,training/*.png,training/*.txt,training/langkah*.py,training/buat_gambar_laporan.py,*.pdf,*.docx,buat_*.py}"
+    }
+  }
+}
