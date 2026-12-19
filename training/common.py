@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+# oneDNN membuat inferensi 1 gambar di CPU ini ~10x lebih lambat (15 dtk vs 0,8 dtk) -> matikan
+os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
 
 ROOT = Path(__file__).resolve().parent.parent      # folder AoL
 DATA = ROOT / "Dataset_berlabel"

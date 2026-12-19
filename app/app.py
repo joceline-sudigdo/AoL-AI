@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 
 import db
 import kamera
+import live
 from inference import analyze, load_model
 
 FOTO_DIR = Path(__file__).resolve().parent / "foto_inspeksi"
@@ -31,8 +32,8 @@ st.sidebar.header("Pengaturan")
 ambang = st.sidebar.slider(
     "Ambang batas skor kerusakan (%)", 0, 100, 50, 1,
     help="Kotak dengan skor di atas ambang direkomendasikan untuk DITOLAK.")
-sumber = st.sidebar.radio("Sumber gambar", ["Kamera HP (IP)", "Kamera browser", "Upload foto"])
-if sumber == "Kamera HP (IP)":
+sumber = st.sidebar.radio("Sumber gambar", ["Kamera HP (IP)", "Mode live (conveyor)", "Kamera browser", "Upload foto"])
+if sumber in ("Kamera HP (IP)", "Mode live (conveyor)"):
     alamat = st.sidebar.text_input(
         "Alamat kamera HP (IP:port)", value="192.168.1.5:4747", key="alamat",
         help="DroidCam: IP:4747. IP Webcam: IP:8080. Lihat alamatnya di aplikasi di HP. "
@@ -41,6 +42,47 @@ st.sidebar.caption("Tips: kotak diletakkan di atas alas gelap polos, kamera tega
                    "tanpa tangan di dalam gambar.")
 
 st.title("Inspeksi Kemasan Dental Kit")
+
+# ---------------- Mode live (conveyor): analisis otomatis tanpa klik ----------------
+if sumber == "Mode live (conveyor)":
+    catat = st.sidebar.checkbox("Catat keputusan otomatis ke riwayat", value=True,
+                                help="Setiap barang yang diputuskan langsung disimpan (foto + skor).")
+    k = kamera.ambil(kamera.buat_url(alamat))
+    li = live.ambil(get_model(), k)
+    li.ambang, li.auto_log = ambang, catat
+
+    @st.fragment(run_every=0.5)
+    def panel_live():
+        kiri, kanan = st.columns([1, 1])
+        with kiri:
+            if k.frame is not None:
+                st.image(k.frame, caption="Kamera langsung", width=420)
+            else:
+                st.info(k.pesan or "Menunggu gambar dari HP...")
+        with kanan:
+            st.caption(f"Status: {li.status}")
+            h = li.hasil
+            if h is None:
+                st.info("Masukkan barang ke depan kamera; analisis berjalan otomatis.")
+            elif h["rek"] == "tolak":
+                st.error(f"✖ TOLAK - skor {h['skor']:.1f}% > ambang {h['ambang']:.0f}%")
+            else:
+                st.success(f"✔ TERIMA - skor {h['skor']:.1f}% ≤ ambang {h['ambang']:.0f}%")
+            c1, c2 = st.columns(2)
+            c1.metric("Diterima", li.hitung["terima"])
+            c2.metric("Ditolak", li.hitung["tolak"])
+        if li.hasil is not None:
+            a, b = st.columns(2)
+            a.image(li.hasil["crop"], caption="Kotak yang dianalisis", width=240)
+            b.image(li.hasil["heatmap"], caption="Heatmap Grad-CAM", width=240)
+        if li.riwayat:
+            st.dataframe([{"Jam": j, "Skor (%)": s, "Keputusan": r} for j, s, r in li.riwayat],
+                         use_container_width=True, hide_index=True)
+
+    panel_live()
+    st.stop()
+
+live.matikan()
 
 # ---------------- Ambil gambar ----------------
 @st.fragment(run_every=0.3)
